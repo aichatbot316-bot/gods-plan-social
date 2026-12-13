@@ -512,5 +512,34 @@ function escapeHTML(value) {
 
 renderFeed();
 </script>
+  
+<script type="module">
+  import { initializeApp }
+    from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+
+  import { getAuth }
+    from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+
+  import { getFirestore }
+    from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "YOUR_FIREBASE_API_KEY",
+    authDomain: "gods-plan-social.firebaseapp.com",
+    projectId: "gods-plan-social",
+    storageBucket: "gods-plan-social.firebasestorage.app",
+    messagingSenderId: "65051873048",
+    appId: "1:650518730:web:9a45d947b80e9094fdd86d",
+    measurementId: "G-1W2FVC9E6W"
+  };
+
+  const app = initializeApp(firebaseConfig);
+
+  window.firebaseAuth = getAuth(app);
+  window.firebaseDB = getFirestore(app);
+
+  console.log("GOD'S PLAN SOCIAL: Firebase connected!");
+</script>
+  
 </body>
 </html>
