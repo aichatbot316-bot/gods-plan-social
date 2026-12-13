@@ -226,6 +226,39 @@ textarea {min-height:100px;resize:vertical}
 </head>
 
 <body>
+  
+<div id="authScreen" style="display:none;min-height:100vh;background:#f7fbff;align-items:center;justify-content:center;padding:24px;font-family:Arial,sans-serif;">
+  <div style="background:white;padding:28px;border-radius:20px;width:100%;max-width:380px;box-shadow:0 8px 30px #1233;">
+    <h2 style="text-align:center;color:#087e91;">GOD'S PLAN <span style="color:#c59b35;">SOCIAL</span></h2>
+    <p style="text-align:center;color:#667;">Connect with your world.</p>
+
+    <h3 id="authTitle">Welcome Back</h3>
+
+    <input id="authName" type="text" placeholder="Your name"
+      style="display:none;width:100%;box-sizing:border-box;padding:14px;margin:8px 0;border:1px solid #ddd;border-radius:10px;">
+
+    <input id="authEmail" type="email" placeholder="Email address"
+      style="width:100%;box-sizing:border-box;padding:14px;margin:8px 0;border:1px solid #ddd;border-radius:10px;">
+
+    <input id="authPassword" type="password" placeholder="Password"
+      style="width:100%;box-sizing:border-box;padding:14px;margin:8px 0;border:1px solid #ddd;border-radius:10px;">
+
+    <button id="authSubmit" type="button"
+      style="width:100%;padding:14px;margin-top:12px;background:#087e91;color:white;border:0;border-radius:10px;font-weight:bold;">
+      Login
+    </button>
+
+    <p id="authMessage" style="color:#c33;text-align:center;"></p>
+
+    <p style="text-align:center;">
+      <button id="authSwitch" type="button"
+        style="background:none;border:0;color:#087e91;">
+        Create a new account
+      </button>
+    </p>
+  </div>
+</div>
+  
 <header class="topbar">
   <div class="brand">GOD'S PLAN <span>SOCIAL</span></div>
   <div class="top-actions">
@@ -513,33 +546,136 @@ function escapeHTML(value) {
 renderFeed();
 </script>
   
+
 <script type="module">
-  import { initializeApp }
-    from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 
-  import { getAuth }
-    from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import {
+  getAuth,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  onAuthStateChanged,
+  updateProfile
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 
-  import { getFirestore }
-    from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+import {
+  getFirestore,
+  doc,
+  setDoc,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
-  const firebaseConfig = {
-    apiKey: "AIzaSyBKynT-y5fxm_Uk6y7cbW6fg30-RJ5E1j0",
-    authDomain: "gods-plan-social.firebaseapp.com",
-    projectId: "gods-plan-social",
-    storageBucket: "gods-plan-social.firebasestorage.app",
-    messagingSenderId: "65051873048",
-    appId: "1:650518730:web:9a45d947b80e9094fdd86d",
-    measurementId: "G-1W2FVC9E6W"
-  };
+const firebaseConfig = {
+  apiKey: "KEEP_YOUR_EXISTING_ACTUAL_API_KEY_HERE",
+  authDomain: "gods-plan-social.firebaseapp.com",
+  projectId: "gods-plan-social",
+  storageBucket: "gods-plan-social.firebasestorage.app",
+  messagingSenderId: "65051873048",
+  appId: "1:650518730:web:9a45d947b80e9094fdd86d",
+  measurementId: "G-1W2FVC9E6W"
+};
 
-  const app = initializeApp(firebaseConfig);
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
 
-  window.firebaseAuth = getAuth(app);
-  window.firebaseDB = getFirestore(app);
+window.firebaseAuth = auth;
+window.firebaseDB = db;
 
-  console.log("GOD'S PLAN SOCIAL: Firebase connected!");
+let isSignup = false;
+
+const authScreen = document.getElementById("authScreen");
+const authName = document.getElementById("authName");
+const authEmail = document.getElementById("authEmail");
+const authPassword = document.getElementById("authPassword");
+const authTitle = document.getElementById("authTitle");
+const authSubmit = document.getElementById("authSubmit");
+const authSwitch = document.getElementById("authSwitch");
+const authMessage = document.getElementById("authMessage");
+
+function showAuthMode() {
+  authTitle.textContent = isSignup ? "Create Account" : "Welcome Back";
+  authSubmit.textContent = isSignup ? "Create Account" : "Login";
+  authName.style.display = isSignup ? "block" : "none";
+  authSwitch.textContent = isSignup
+    ? "Already have an account? Login"
+    : "Create a new account";
+  authMessage.textContent = "";
+}
+
+authSwitch.addEventListener("click", () => {
+  isSignup = !isSignup;
+  showAuthMode();
+});
+
+authSubmit.addEventListener("click", async () => {
+  const email = authEmail.value.trim();
+  const password = authPassword.value;
+  const name = authName.value.trim();
+
+  authMessage.style.color = "#c33";
+
+  if (!email || !password || (isSignup && !name)) {
+    authMessage.textContent = "Please fill in all required fields.";
+    return;
+  }
+
+  if (isSignup && password.length < 6) {
+    authMessage.textContent = "Password must be at least 6 characters.";
+    return;
+  }
+
+  authSubmit.disabled = true;
+  authMessage.textContent = "Please wait...";
+
+  try {
+    if (isSignup) {
+      const result = await createUserWithEmailAndPassword(
+        auth, email, password
+      );
+
+      await updateProfile(result.user, {
+        displayName: name
+      });
+
+      await setDoc(doc(db, "users", result.user.uid), {
+        uid: result.user.uid,
+        name: name,
+        email: email,
+        createdAt: serverTimestamp()
+      });
+
+    } else {
+      await signInWithEmailAndPassword(auth, email, password);
+    }
+
+  } catch (error) {
+    authMessage.textContent = error.message;
+  } finally {
+    authSubmit.disabled = false;
+  }
+});
+
+onAuthStateChanged(auth, (user) => {
+  const header = document.querySelector(".topbar");
+  const main = document.querySelector("main");
+
+  if (user) {
+    authScreen.style.display = "none";
+    header.style.display = "";
+    main.style.display = "";
+  } else {
+    authScreen.style.display = "flex";
+    header.style.display = "none";
+    main.style.display = "none";
+  }
+});
+
+showAuthMode();
+console.log("GOD'S PLAN SOCIAL Firebase authentication ready!");
 </script>
+  
   
 </body>
 </html>
