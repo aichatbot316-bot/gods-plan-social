@@ -1,0 +1,129 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#ffffff">
+  <title>GOD'S PLAN SOCIAL</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f5f6fa;
+      color: #202333;
+    }
+    header {
+      background: white;
+      padding: 17px;
+      text-align: center;
+      border-bottom: 1px solid #ddd;
+      position: sticky;
+      top: 0;
+    }
+    header h2 {
+      margin: 0;
+      color: #3867e8;
+    }
+    .container {
+      max-width: 480px;
+      margin: auto;
+      padding: 15px;
+    }
+    .stories {
+      display: flex;
+      gap: 15px;
+      overflow-x: auto;
+      background: white;
+      padding: 15px;
+      border-radius: 12px;
+    }
+    .story { text-align: center; min-width: 60px; }
+    .circle {
+      width: 55px;
+      height: 55px;
+      border-radius: 50%;
+      background: linear-gradient(45deg,#3867e8,#b34de8);
+      margin: auto auto 5px;
+      border: 3px solid white;
+      outline: 2px solid #5278ee;
+    }
+    .post {
+      background: white;
+      margin-top: 18px;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .post-head, .actions { padding: 14px; }
+    .post-image {
+      height: 260px;
+      background: linear-gradient(135deg,#dce5ff,#eee0ff);
+      display: grid;
+      place-items: center;
+      font-size: 25px;
+      color: #3867e8;
+    }
+    button {
+      border: none;
+      background: none;
+      font-size: 20px;
+      padding: 5px 10px;
+      cursor: pointer;
+    }
+    .like.active { color: #ed315d; }
+    nav {
+      position: sticky;
+      bottom: 0;
+      display: flex;
+      justify-content: space-around;
+      background: white;
+      padding: 12px 4px;
+      border-top: 1px solid #ddd;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h2>GOD'S PLAN SOCIAL</h2>
+    <small>Connect • Share • Inspire</small>
+  </header>
+
+  <main class="container">
+    <section class="stories">
+      <div class="story"><div class="circle"></div>You</div>
+      <div class="story"><div class="circle"></div>Alex</div>
+      <div class="story"><div class="circle"></div>Sam</div>
+      <div class="story"><div class="circle"></div>John</div>
+    </section>
+
+    <article class="post">
+      <div class="post-head"><b>god_user01</b></div>
+      <div class="post-image">Your first post ✨</div>
+      <div class="actions">
+        <button class="like" onclick="toggleLike(this)">♡</button>
+        <button onclick="alert('Comments coming soon!')">💬</button>
+        <button onclick="alert('Sharing coming soon!')">↗</button>
+        <p>Welcome to GOD'S PLAN SOCIAL!</p>
+        <small>Be positive. Keep creating.</small>
+      </div>
+    </article>
+  </main>
+
+  <nav>
+    <button onclick="alert('Home')">🏠</button>
+    <button onclick="alert('Search coming soon')">🔍</button>
+    <button onclick="alert('Create coming soon')">➕</button>
+    <button onclick="alert('Notifications coming soon')">♡</button>
+    <button onclick="alert('Profile coming soon')">👤</button>
+  </nav>
+
+  <script>
+    function toggleLike(button) {
+      button.classList.toggle('active');
+      button.textContent =
+        button.classList.contains('active') ? '♥' : '♡';
+    }
+  </script>
+</body>
+</html>
